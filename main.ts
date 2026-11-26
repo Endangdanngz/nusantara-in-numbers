@@ -68,6 +68,14 @@ cpSync(appDir, join(out, 'app'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 cpSync(shotsDir, join(out, 'screenshots'), { recursive: true });
 
+// Cross-check the copy: every screenshot in the output must be byte-for-byte
+// the same size as its source, so a partial copy is caught before the dossier.
+for (const f of shotFiles) {
+  const from = statSync(join(shotsDir, f)).size;
+  const to = statSync(join(out, 'screenshots', f)).size;
+  if (from !== to) fail(`copied screenshot ${f} is ${to} bytes, source is ${from} bytes`);
+}
+
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files and directories in app/ or
 // 16 MiB of app files: app/ counts beside /output's own 1000-entry cap, its screenshots/ and dossier.json).
